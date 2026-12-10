@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "69380bb8cf6703552697f83dcbf32d01",
+    "content-hash": "7d9b7347e73f21e072907a3055fb18e8",
     "packages": [
         {
             "name": "laminas/laminas-diactoros",
@@ -445,22 +445,26 @@
         },
         {
             "name": "woohoolabs/yin",
-            "version": "5.0.0-beta1",
+            "version": "5.0.0-beta2",
             "source": {
                 "type": "git",
                 "url": "https://github.com/woohoolabs/yin.git",
-                "reference": "cc5557fcc37eec0cc8462bca87602284acc8da23"
+                "reference": "f2e958e2979f60a791cdf984bf66d4651cd96e31"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/woohoolabs/yin/zipball/cc5557fcc37eec0cc8462bca87602284acc8da23",
-                "reference": "cc5557fcc37eec0cc8462bca87602284acc8da23",
+                "url": "https://api.github.com/repos/woohoolabs/yin/zipball/f2e958e2979f60a791cdf984bf66d4651cd96e31",
+                "reference": "f2e958e2979f60a791cdf984bf66d4651cd96e31",
                 "shasum": ""
             },
             "require": {
                 "php": "^8.1",
+                "psr/http-factory": "^1.0",
                 "psr/http-message": "^1.1 || ^2.0",
                 "psr/http-message-implementation": "^1.0 || ^2.0"
+            },
+            "conflict": {
+                "woohoolabs/yin-middleware": "5.0.0-beta1"
             },
             "require-dev": {
                 "justinrainbow/json-schema": "^6.16",
@@ -506,7 +510,8 @@
                 "issues": "https://github.com/woohoolabs/yin/issues",
                 "source": "https://github.com/woohoolabs/yin"
             },
-            "time": "2026-12-10T16:04:00+00:00"
+            "time": "2026-12-10T19:05:58+00:00",
+            "published-time": "2026-12-10T19:06:15+00:00"
         }
     ],
     "packages-dev": [
@@ -3303,5 +3308,5 @@
         "php": "^8.2"
     },
     "platform-dev": {},
-    "plugin-api-version": "2.9.0"
+    "plugin-api-version": "2.11.0"
 }

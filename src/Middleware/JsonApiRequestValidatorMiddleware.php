@@ -17,22 +17,18 @@ use WoohooLabs\YinMiddleware\Utils\JsonApiMessageValidator;
 
 class JsonApiRequestValidatorMiddleware extends JsonApiMessageValidator implements MiddlewareInterface
 {
-    protected bool $negotiate;
-    protected bool $validateQueryParams;
     protected RequestValidator $validator;
 
     public function __construct(
         ?ExceptionFactoryInterface $exceptionFactory = null,
         bool $includeOriginalMessageInResponse = true,
-        bool $negotiate = true,
-        bool $validateQueryParams = true,
+        protected bool $negotiate = true,
+        protected bool $validateQueryParams = true,
         bool $validateJsonBody = true,
         ?StreamFactoryInterface $streamFactory = null,
         private readonly bool $validateTopLevelMembers = false
     ) {
         parent::__construct($includeOriginalMessageInResponse, $validateJsonBody, false, $exceptionFactory, $streamFactory);
-        $this->negotiate = $negotiate;
-        $this->validateQueryParams = $validateQueryParams;
         $this->validator = new RequestValidator($this->exceptionFactory, $this->includeOriginalMessageInResponse);
     }
 

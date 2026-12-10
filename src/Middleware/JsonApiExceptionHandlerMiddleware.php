@@ -22,19 +22,17 @@ use WoohooLabs\YinMiddleware\Exception\JsonApiRequestException;
 class JsonApiExceptionHandlerMiddleware implements MiddlewareInterface
 {
     protected bool $isCatching;
-    protected bool $verbose;
     protected ExceptionFactoryInterface $exceptionFactory;
     protected SerializerInterface $serializer;
 
     public function __construct(
         protected readonly ResponseFactoryInterface $responseFactory,
         bool $catching = true,
-        bool $verbose = false,
+        protected bool $verbose = false,
         ?ExceptionFactoryInterface $exceptionFactory = null,
         ?SerializerInterface $serializer = null
     ) {
         $this->isCatching = $catching;
-        $this->verbose = $verbose;
         $this->exceptionFactory = $exceptionFactory ?? new DefaultExceptionFactory();
         $this->serializer = $serializer ?? new JsonSerializer();
     }

@@ -248,11 +248,9 @@ EOF;
     private function createHandler(ResponseInterface $response): RequestHandlerInterface
     {
         return new class ($response) implements RequestHandlerInterface {
-            private ResponseInterface $response;
-
-            public function __construct(ResponseInterface $response)
-            {
-                $this->response = $response;
+            public function __construct(
+                private ResponseInterface $response
+            ) {
             }
 
             public function handle(ServerRequestInterface $request): ResponseInterface

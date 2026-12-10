@@ -13,21 +13,15 @@ use WoohooLabs\Yin\JsonApi\Exception\ExceptionFactoryInterface;
 abstract class JsonApiMessageValidator
 {
     protected ExceptionFactoryInterface $exceptionFactory;
-    protected bool $includeOriginalMessageInResponse;
-    protected bool $validateJsonBody;
-    protected bool $validateJsonApiBody;
 
     public function __construct(
-        bool $includeOriginalMessageInResponse,
-        bool $validateJsonBody,
-        bool $validateJsonApiBody,
+        protected bool $includeOriginalMessageInResponse,
+        protected bool $validateJsonBody,
+        protected bool $validateJsonApiBody,
         ?ExceptionFactoryInterface $exceptionFactory = null,
         private readonly ?StreamFactoryInterface $streamFactory = null
     ) {
         $this->exceptionFactory = $exceptionFactory ?? new DefaultExceptionFactory();
-        $this->includeOriginalMessageInResponse = $includeOriginalMessageInResponse;
-        $this->validateJsonBody = $validateJsonBody;
-        $this->validateJsonApiBody = $validateJsonApiBody;
     }
 
     protected function bufferBody(StreamInterface $body): StreamInterface

@@ -24,21 +24,17 @@ use WoohooLabs\YinMiddleware\Internal\DownstreamResponseFactory;
 class JsonApiDispatcherMiddleware implements MiddlewareInterface
 {
     private ExceptionFactoryInterface $exceptionFactory;
-    protected ?ContainerInterface $container;
     protected SerializerInterface $serializer;
-    protected string $handlerAttributeName;
 
     public function __construct(
         private readonly StreamFactoryInterface $streamFactory,
-        ?ContainerInterface $container = null,
+        protected ?ContainerInterface $container = null,
         ?ExceptionFactoryInterface $exceptionFactory = null,
         ?SerializerInterface $serializer = null,
-        string $handlerAttributeName = "__action"
+        protected string $handlerAttributeName = "__action"
     ) {
-        $this->container = $container;
         $this->exceptionFactory = $exceptionFactory ?? new DefaultExceptionFactory();
         $this->serializer = $serializer ?? new JsonSerializer();
-        $this->handlerAttributeName = $handlerAttributeName;
     }
 
     public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface

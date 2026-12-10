@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace WoohooLabs\YinMiddleware\Tests\Middleware;
 
-use Laminas\Diactoros\Response;
+use Laminas\Diactoros\ResponseFactory;
 use Laminas\Diactoros\ServerRequest;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\ResponseInterface;
@@ -22,7 +22,7 @@ class JsonApiErrorHandlerMiddlewareTest extends TestCase
 {
     public function testExceptionWhenNotCatching(): void
     {
-        $middleware = new JsonApiExceptionHandlerMiddleware($this->createResponse(), false, false);
+        $middleware = new JsonApiExceptionHandlerMiddleware(new ResponseFactory(), false, false);
 
         $this->expectException(DummyException::class);
 
@@ -31,7 +31,7 @@ class JsonApiErrorHandlerMiddlewareTest extends TestCase
 
     public function testResponseWhenException(): void
     {
-        $middleware = new JsonApiExceptionHandlerMiddleware($this->createResponse(), true, false);
+        $middleware = new JsonApiExceptionHandlerMiddleware(new ResponseFactory(), true, false);
 
         $response = $middleware->process($this->createRequest(), $this->createHandler());
 
@@ -40,7 +40,7 @@ class JsonApiErrorHandlerMiddlewareTest extends TestCase
 
     public function testNotVerboseResponseWhenException(): void
     {
-        $middleware = new JsonApiExceptionHandlerMiddleware($this->createResponse(), true, false);
+        $middleware = new JsonApiExceptionHandlerMiddleware(new ResponseFactory(), true, false);
 
         $response = $middleware->process($this->createRequest(), $this->createHandler());
 
@@ -49,7 +49,7 @@ class JsonApiErrorHandlerMiddlewareTest extends TestCase
 
     public function testVerboseResponseWhenException(): void
     {
-        $middleware = new JsonApiExceptionHandlerMiddleware($this->createResponse(), true, true);
+        $middleware = new JsonApiExceptionHandlerMiddleware(new ResponseFactory(), true, true);
         $response = $middleware->process($this->createRequest(), $this->createHandler());
 
         $body = $this->getBody($response);
@@ -58,14 +58,19 @@ class JsonApiErrorHandlerMiddlewareTest extends TestCase
         $this->assertEquals("Dummy exception", $body["meta"]["message"]);
     }
 
+    public function testSuccessiveErrorsHaveIndependentResponseBodies(): void
+    {
+        $middleware = new JsonApiExceptionHandlerMiddleware(new ResponseFactory());
+        $first = $middleware->process($this->createRequest(), $this->createHandler());
+        $second = $middleware->process($this->createRequest(), $this->createHandler());
+
+        self::assertNotSame($first->getBody(), $second->getBody());
+        self::assertSame($this->getBody($first), $this->getBody($second));
+    }
+
     private function createRequest(): JsonApiRequestInterface
     {
         return new JsonApiRequest(new ServerRequest(), new DefaultExceptionFactory());
-    }
-
-    private function createResponse(): Response
-    {
-        return new Response();
     }
 
     private function createHandler(): RequestHandlerInterface

@@ -8,6 +8,7 @@ ADDED:
 
 CHANGED:
 
+- Pass a PSR-17 `ResponseFactoryInterface` to `JsonApiExceptionHandlerMiddleware` so each handled exception gets an independent response body (__BREAKING CHANGE__)
 - Require PHP 8.2 or later and Harmony 9 (__BREAKING CHANGE__)
 - Support PSR Container 2, PSR-7 2 and Yin 5 while keeping compatibility with Yin 4.
 

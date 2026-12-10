@@ -187,7 +187,7 @@ It catches exceptions and responds with an appropriate JSON:API error response.
 
 Available configuration options for the middleware (they can be passed to the constructor):
 
-- `errorResponsePrototype`: In case of an error, this response object will be manipulated and returned
+- `responseFactory`: A PSR-17 `ResponseFactoryInterface` that creates a fresh response for each handled exception.
 - `catching`: If false, the middleware won't catch `JsonApiException`s
 - `verbose`: If true, additional meta information will be provided about the exception thrown
 - `exceptionFactory`: The [ExceptionFactoryInterface](https://github.com/woohoolabs/yin/#exceptions) instance to be used

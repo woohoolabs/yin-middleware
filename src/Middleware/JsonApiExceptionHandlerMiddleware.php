@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace WoohooLabs\YinMiddleware\Middleware;
 
+use Psr\Http\Message\ResponseFactoryInterface;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\MiddlewareInterface;
@@ -20,20 +21,18 @@ use WoohooLabs\YinMiddleware\Exception\JsonApiRequestException;
 
 class JsonApiExceptionHandlerMiddleware implements MiddlewareInterface
 {
-    protected ResponseInterface $errorResponsePrototype;
     protected bool $isCatching;
     protected bool $verbose;
     protected ExceptionFactoryInterface $exceptionFactory;
     protected SerializerInterface $serializer;
 
     public function __construct(
-        ResponseInterface $errorResponsePrototype,
+        protected readonly ResponseFactoryInterface $responseFactory,
         bool $catching = true,
         bool $verbose = false,
         ?ExceptionFactoryInterface $exceptionFactory = null,
         ?SerializerInterface $serializer = null
     ) {
-        $this->errorResponsePrototype = $errorResponsePrototype;
         $this->isCatching = $catching;
         $this->verbose = $verbose;
         $this->exceptionFactory = $exceptionFactory ?? new DefaultExceptionFactory();
@@ -82,7 +81,7 @@ class JsonApiExceptionHandlerMiddleware implements MiddlewareInterface
 
     protected function createResponder(JsonApiRequestInterface $request): Responder
     {
-        return new Responder($request, $this->errorResponsePrototype, $this->exceptionFactory, $this->serializer);
+        return new Responder($request, $this->responseFactory->createResponse(), $this->exceptionFactory, $this->serializer);
     }
 
     protected function getJsonApiRequest(ServerRequestInterface $request): JsonApiRequestInterface

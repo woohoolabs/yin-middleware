@@ -7,9 +7,11 @@ namespace WoohooLabs\YinMiddleware\Tests\Middleware;
 use Laminas\Diactoros\Response;
 use Laminas\Diactoros\ServerRequest;
 use Laminas\Diactoros\Stream;
+use Laminas\Diactoros\StreamFactory;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
+use Psr\Http\Message\StreamInterface;
 use Psr\Http\Server\RequestHandlerInterface;
 use WoohooLabs\Yin\JsonApi\Exception\DefaultExceptionFactory;
 use WoohooLabs\Yin\JsonApi\Exception\MediaTypeUnacceptable;
@@ -182,6 +184,26 @@ class JsonApiRequestValidatorMiddlewareTest extends TestCase
         $this->expectException(RequestBodyInvalidJson::class);
 
         $middleware->process($request, $this->createHandler());
+    }
+
+    public function testControllerCanReadAValidatedNonSeekableRequestBody(): void
+    {
+        $json = '{"data":null}';
+        $body = self::createStub(StreamInterface::class);
+        $body->method("isSeekable")->willReturn(false);
+        $body->method("getContents")->willReturn($json);
+        $request = new JsonApiRequest((new ServerRequest())->withBody($body), new DefaultExceptionFactory());
+        $handler = $this->createMock(RequestHandlerInterface::class);
+        $handler->expects($this->once())
+            ->method("handle")
+            ->willReturnCallback(static function (ServerRequestInterface $request) use ($json): ResponseInterface {
+                self::assertInstanceOf(JsonApiRequestInterface::class, $request);
+                self::assertSame($json, $request->getBody()->getContents());
+
+                return new Response();
+            });
+
+        (new JsonApiRequestValidatorMiddleware(streamFactory: new StreamFactory()))->process($request, $handler);
     }
 
     private function getValidRequestBody(): string

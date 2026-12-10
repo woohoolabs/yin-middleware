@@ -106,8 +106,7 @@ Available configuration options for the middleware (they can be passed to the co
 
 ### JsonApiRequestValidatorMiddleware
 
-The middleware is mainly useful in a development environment, and it is able to validate a
-PSR-7 request against the JSON and the JSON:API schema. Just add it to your
+The middleware checks content negotiation, query parameters and JSON syntax on an incoming request. Just add it to your
 application (the example is for [Woohoo Labs. Harmony](https://github.com/woohoolabs/harmony)):
 
 ```php
@@ -124,7 +123,8 @@ Available configuration options for the middleware (they can be passed to the co
 - `negotiate`: If true, the middleware performs content-negotiation as specified by the JSON:API spec. In this case,
 the "Content-Type" and the "Accept" header is checked.
 - `validateQueryParams`: If true, query parameters are validated against the JSON:API specification
-- `validateJsonBody`: If true, the request body gets validated against the JSON schema
+- `validateJsonBody`: Check the JSON syntax of the request body.
+- `streamFactory`: Supply a PSR-17 stream factory when requests can have a non-seekable body. The controller receives the buffered body after validation.
 
 ### JsonApiResponseValidatorMiddleware
 

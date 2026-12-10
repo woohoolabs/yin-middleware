@@ -6,6 +6,7 @@ namespace WoohooLabs\YinMiddleware\Middleware;
 
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
+use Psr\Http\Message\StreamFactoryInterface;
 use Psr\Http\Server\MiddlewareInterface;
 use Psr\Http\Server\RequestHandlerInterface;
 use WoohooLabs\Yin\JsonApi\Exception\ExceptionFactoryInterface;
@@ -25,9 +26,10 @@ class JsonApiRequestValidatorMiddleware extends JsonApiMessageValidator implemen
         bool $includeOriginalMessageInResponse = true,
         bool $negotiate = true,
         bool $validateQueryParams = true,
-        bool $validateJsonBody = true
+        bool $validateJsonBody = true,
+        ?StreamFactoryInterface $streamFactory = null
     ) {
-        parent::__construct($includeOriginalMessageInResponse, $validateJsonBody, false, $exceptionFactory);
+        parent::__construct($includeOriginalMessageInResponse, $validateJsonBody, false, $exceptionFactory, $streamFactory);
         $this->negotiate = $negotiate;
         $this->validateQueryParams = $validateQueryParams;
         $this->validator = new RequestValidator($this->exceptionFactory, $this->includeOriginalMessageInResponse);
@@ -46,10 +48,14 @@ class JsonApiRequestValidatorMiddleware extends JsonApiMessageValidator implemen
         }
 
         if ($this->validateJsonBody) {
+            $body = $jsonApiRequest->getBody();
+            if ($body->isSeekable() === false) {
+                $jsonApiRequest = $this->getJsonApiRequest($jsonApiRequest->withBody($this->bufferBody($body)));
+            }
             $this->validator->validateJsonBody($jsonApiRequest);
         }
 
-        return $handler->handle($request);
+        return $handler->handle($jsonApiRequest);
     }
 
     protected function getJsonApiRequest(ServerRequestInterface $request): JsonApiRequestInterface

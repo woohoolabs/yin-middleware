@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace WoohooLabs\YinMiddleware\Middleware;
 
-use LogicException;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Message\StreamFactoryInterface;
@@ -26,9 +25,9 @@ class JsonApiResponseValidatorMiddleware extends JsonApiMessageValidator impleme
         bool $includeOriginalMessageInResponse = true,
         bool $lintBody = true,
         bool $validateBody = true,
-        private readonly ?StreamFactoryInterface $streamFactory = null
+        ?StreamFactoryInterface $streamFactory = null
     ) {
-        parent::__construct($includeOriginalMessageInResponse, $lintBody, $validateBody, $exceptionFactory);
+        parent::__construct($includeOriginalMessageInResponse, $lintBody, $validateBody, $exceptionFactory, $streamFactory);
         $serializer = $serializer ?? new JsonSerializer();
         $this->validator = new ResponseValidator(
             $serializer,
@@ -47,13 +46,7 @@ class JsonApiResponseValidatorMiddleware extends JsonApiMessageValidator impleme
 
         $body = $response->getBody();
         if ($body->isSeekable() === false) {
-            $buffer = $this->streamFactory?->createStream();
-            if ($buffer === null || $buffer->isSeekable() === false || $buffer->isWritable() === false) {
-                throw new LogicException("Validating a non-seekable response requires a stream factory that creates a writable, seekable stream.");
-            }
-
-            $buffer->write($body->getContents());
-            $buffer->rewind();
+            $buffer = $this->bufferBody($body);
             $response = $response->withBody($buffer);
             $body = $buffer;
         }

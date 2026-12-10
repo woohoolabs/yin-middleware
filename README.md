@@ -30,8 +30,8 @@
 
 - 100% [PSR-15](https://github.com/php-fig/fig-standards/blob/master/accepted/PSR-15-request-handlers.md) compatibility
 - 100% [PSR-7](https://github.com/php-fig/fig-standards/blob/master/accepted/PSR-7-http-message.md) compatibility
-- Validation of requests against the JSON schema
-- Validation of responses against the JSON and JSON:API schema
+- Content negotiation, query parameter validation and JSON syntax checks for incoming requests
+- JSON syntax and JSON:API schema checks for outgoing responses
 - Dispatching of JSON:API-aware controllers
 - JSON:API exception handling
 
@@ -128,8 +128,7 @@ the "Content-Type" and the "Accept" header is checked.
 
 ### JsonApiResponseValidatorMiddleware
 
-The middleware is mainly useful in a development environment, and it is able to validate a PSR-7 response against the
-JSON and the JSON:API schema. Just add it to your application (the example is for [Woohoo Labs. Harmony](https://github.com/woohoolabs/harmony)):
+The middleware checks JSON syntax and validates response documents against the schema supplied by the installed version of Yin. Just add it to your application (the example is for [Woohoo Labs. Harmony](https://github.com/woohoolabs/harmony)):
 
 ```php
 $harmony = $harmony->withMiddleware(new JsonApiResponseValidatorMiddleware());

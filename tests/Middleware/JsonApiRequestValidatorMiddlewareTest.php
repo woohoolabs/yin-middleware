@@ -8,6 +8,7 @@ use Laminas\Diactoros\Response;
 use Laminas\Diactoros\ServerRequest;
 use Laminas\Diactoros\Stream;
 use Laminas\Diactoros\StreamFactory;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
@@ -18,6 +19,7 @@ use WoohooLabs\Yin\JsonApi\Exception\MediaTypeUnacceptable;
 use WoohooLabs\Yin\JsonApi\Exception\MediaTypeUnsupported;
 use WoohooLabs\Yin\JsonApi\Exception\QueryParamUnrecognized;
 use WoohooLabs\Yin\JsonApi\Exception\RequestBodyInvalidJson;
+use WoohooLabs\Yin\JsonApi\Exception\TopLevelMembersIncompatible;
 use WoohooLabs\Yin\JsonApi\Request\JsonApiRequest;
 use WoohooLabs\Yin\JsonApi\Request\JsonApiRequestInterface;
 use WoohooLabs\YinMiddleware\Exception\JsonApiRequestException;
@@ -161,6 +163,37 @@ class JsonApiRequestValidatorMiddlewareTest extends TestCase
         $this->assertSame(200, $response->getStatusCode());
     }
 
+    public function testRejectsIncompatibleTopLevelMembersWithoutLinting(): void
+    {
+        $middleware = new JsonApiRequestValidatorMiddleware(validateJsonBody: false, validateTopLevelMembers: true);
+        $request = $this->createRequest([], '{"data":[],"errors":[]}');
+        $handler = $this->createMock(RequestHandlerInterface::class);
+        $handler->expects($this->never())->method("handle");
+
+        $this->expectException(TopLevelMembersIncompatible::class);
+        $middleware->process($request, $handler);
+    }
+
+    public function testTopLevelValidationIsOptional(): void
+    {
+        $request = $this->createRequest([], '{"data":[],"errors":[]}');
+
+        $response = (new JsonApiRequestValidatorMiddleware())->process($request, $this->createHandler());
+
+        $this->assertSame(200, $response->getStatusCode());
+    }
+
+    public function testPreservesStreamPositionAfterCheckingTopLevelMembers(): void
+    {
+        $request = $this->createRequest([], '{"meta":{}}');
+        $request->getBody()->seek(2);
+        $middleware = new JsonApiRequestValidatorMiddleware(validateJsonBody: false, validateTopLevelMembers: true);
+
+        $middleware->process($request, $this->createHandler());
+
+        $this->assertSame(2, $request->getBody()->tell());
+    }
+
     public function testExceptionOnServerRequest(): void
     {
         $middleware = new JsonApiRequestValidatorMiddleware();
@@ -186,9 +219,11 @@ class JsonApiRequestValidatorMiddlewareTest extends TestCase
         $middleware->process($request, $this->createHandler());
     }
 
-    public function testControllerCanReadAValidatedNonSeekableRequestBody(): void
+    #[TestWith([false])]
+    #[TestWith([true])]
+    public function testControllerCanReadAValidatedNonSeekableRequestBody(bool $lint): void
     {
-        $json = '{"data":null}';
+        $json = '{"data":[]}';
         $body = self::createStub(StreamInterface::class);
         $body->method("isSeekable")->willReturn(false);
         $body->method("getContents")->willReturn($json);
@@ -203,7 +238,12 @@ class JsonApiRequestValidatorMiddlewareTest extends TestCase
                 return new Response();
             });
 
-        (new JsonApiRequestValidatorMiddleware(streamFactory: new StreamFactory()))->process($request, $handler);
+        $middleware = new JsonApiRequestValidatorMiddleware(
+            validateJsonBody: $lint,
+            streamFactory: new StreamFactory(),
+            validateTopLevelMembers: true
+        );
+        $middleware->process($request, $handler);
     }
 
     private function getValidRequestBody(): string

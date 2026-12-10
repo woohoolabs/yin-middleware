@@ -27,7 +27,8 @@ class JsonApiRequestValidatorMiddleware extends JsonApiMessageValidator implemen
         bool $negotiate = true,
         bool $validateQueryParams = true,
         bool $validateJsonBody = true,
-        ?StreamFactoryInterface $streamFactory = null
+        ?StreamFactoryInterface $streamFactory = null,
+        private readonly bool $validateTopLevelMembers = false
     ) {
         parent::__construct($includeOriginalMessageInResponse, $validateJsonBody, false, $exceptionFactory, $streamFactory);
         $this->negotiate = $negotiate;
@@ -47,12 +48,27 @@ class JsonApiRequestValidatorMiddleware extends JsonApiMessageValidator implemen
             $this->validator->validateQueryParams($jsonApiRequest);
         }
 
+        if ($this->validateJsonBody === false && $this->validateTopLevelMembers === false) {
+            return $handler->handle($jsonApiRequest);
+        }
+
+        $body = $jsonApiRequest->getBody();
+        if ($body->isSeekable() === false) {
+            $body = $this->bufferBody($body);
+            $jsonApiRequest = $this->getJsonApiRequest($jsonApiRequest->withBody($body));
+        }
+
         if ($this->validateJsonBody) {
-            $body = $jsonApiRequest->getBody();
-            if ($body->isSeekable() === false) {
-                $jsonApiRequest = $this->getJsonApiRequest($jsonApiRequest->withBody($this->bufferBody($body)));
-            }
             $this->validator->validateJsonBody($jsonApiRequest);
+        }
+
+        if ($this->validateTopLevelMembers) {
+            $position = $body->tell();
+            try {
+                $this->validator->validateTopLevelMembers($jsonApiRequest);
+            } finally {
+                $body->seek($position);
+            }
         }
 
         return $handler->handle($jsonApiRequest);

@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "7a25e3d7ce59b5367499656b454e69ef",
+    "content-hash": "48374caaa8de45cac66228b1d3dbbf72",
     "packages": [
         {
             "name": "laminas/laminas-diactoros",

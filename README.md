@@ -60,7 +60,7 @@ $ composer require woohoolabs/yin-middleware
 > Note: The tests and examples won't be downloaded by default. You have to use `composer require woohoolabs/yin-middleware --prefer-source`
 or clone the repository if you need them.
 
-Yin Middleware requires PHP 8.2 or later and uses Harmony 9. Use PSR-7 1.1 with Yin 4. Yin 5 also supports PSR-7 2.0.
+Yin Middleware requires PHP 8.2 or later and uses Harmony 9. Use PSR-7 1.1 with Yin 4.2 or later in the 4.x series. Yin 5 also supports PSR-7 2.0.
 
 ### Install the optional dependencies:
 
@@ -124,6 +124,7 @@ Available configuration options for the middleware (they can be passed to the co
 the "Content-Type" and the "Accept" header is checked.
 - `validateQueryParams`: If true, query parameters are validated against the JSON:API specification
 - `validateJsonBody`: Check the JSON syntax of the request body.
+- `validateTopLevelMembers`: Set to `true` to apply Yin’s top-level member checks to the parsed request document before the controller runs. This defaults to `false` and can be enabled independently of JSON syntax checking.
 - `streamFactory`: Supply a PSR-17 stream factory when requests can have a non-seekable body. The controller receives the buffered body after validation.
 
 ### JsonApiResponseValidatorMiddleware

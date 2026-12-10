@@ -19,6 +19,7 @@ use WoohooLabs\Yin\JsonApi\Exception\MediaTypeUnacceptable;
 use WoohooLabs\Yin\JsonApi\Exception\MediaTypeUnsupported;
 use WoohooLabs\Yin\JsonApi\Exception\QueryParamUnrecognized;
 use WoohooLabs\Yin\JsonApi\Exception\RequestBodyInvalidJson;
+use WoohooLabs\Yin\JsonApi\Exception\RequestBodyInvalidJsonApi;
 use WoohooLabs\Yin\JsonApi\Exception\TopLevelMembersIncompatible;
 use WoohooLabs\Yin\JsonApi\Request\JsonApiRequest;
 use WoohooLabs\Yin\JsonApi\Request\JsonApiRequestInterface;
@@ -174,6 +175,21 @@ class JsonApiRequestValidatorMiddlewareTest extends TestCase
         $middleware->process($request, $handler);
     }
 
+    #[TestWith(['{"meta":null}', "/meta"])]
+    #[TestWith(['{"errors":null}', "/errors"])]
+    public function testReportsTheInvalidTopLevelMember(string $document, string $pointer): void
+    {
+        $middleware = new JsonApiRequestValidatorMiddleware(validateTopLevelMembers: true);
+
+        try {
+            $middleware->process($this->createRequest([], $document), $this->createHandler());
+            self::fail("Expected the request validator to reject the document.");
+        } catch (RequestBodyInvalidJsonApi $exception) {
+            self::assertSame(400, $exception->getCode());
+            self::assertSame($pointer, $exception->getValidationErrors()[0]["property"] ?? null);
+        }
+    }
+
     public function testTopLevelValidationIsOptional(): void
     {
         $request = $this->createRequest([], '{"data":[],"errors":[]}');
@@ -223,7 +239,7 @@ class JsonApiRequestValidatorMiddlewareTest extends TestCase
     #[TestWith([true])]
     public function testControllerCanReadAValidatedNonSeekableRequestBody(bool $lint): void
     {
-        $json = '{"data":[]}';
+        $json = '{"data":null}';
         $body = self::createStub(StreamInterface::class);
         $body->method("isSeekable")->willReturn(false);
         $body->method("getContents")->willReturn($json);

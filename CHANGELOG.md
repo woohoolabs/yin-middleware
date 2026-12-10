@@ -3,22 +3,20 @@
 ADDED:
 
 - Add the `validateTopLevelMembers` option to the request validator to check JSON:API document members before dispatch.
-
 - Dispatch JSON:API controllers with the PSR-15 `JsonApiDispatcher` terminal handler and a PSR-17 response factory.
-
 - Test on PHP 8.5 and 8.6 with PHPUnit 13.
 
 CHANGED:
 
 - Pass a PSR-17 `ResponseFactoryInterface` to `JsonApiExceptionHandlerMiddleware` so each handled exception gets an independent response body (__BREAKING CHANGE__)
 - Require PHP 8.2 or later and Harmony 9 (__BREAKING CHANGE__)
-- Support PSR Container 2, PSR-7 2 and Yin 5. The minimum supported Yin 4 version is 4.2.0 (__BREAKING CHANGE__)
+- Require Yin 5.0.0-beta1 or later in the 5.x series (__BREAKING CHANGE__)
+- Support PSR Container 2 and PSR-7 2.
+- If installed, `justinrainbow/json-schema` must be at least 5.2.11 for response validation with Yin 5 (__BREAKING CHANGE__)
 
 DEPRECATED:
 
 - Pass `JsonApiDispatcher` to the Harmony constructor in place of registering `JsonApiDispatcherMiddleware`.
-
-REMOVED:
 
 FIXED:
 

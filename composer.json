@@ -21,20 +21,23 @@
         "psr/http-message-implementation": "^1.0.0||^2.0.0",
         "psr/http-server-middleware": "^1.0.0",
         "woohoolabs/harmony": "^9.0",
-        "woohoolabs/yin": "^4.2.0||^5.0.0"
+        "woohoolabs/yin": "^5.0.0-beta1"
     },
     "require-dev": {
-        "justinrainbow/json-schema": "^5.2.0||^6.0.0",
+        "justinrainbow/json-schema": "^5.2.11 || ^6.0",
         "laminas/laminas-diactoros": "^2.0.0||^3.0.0",
         "phpstan/phpstan": "^2.4.0",
         "phpstan/phpstan-phpunit": "^2.1.10",
         "phpstan/phpstan-strict-rules": "^2.1.3",
         "phpunit/phpunit": "^11.5.58 || ^12.5.48 || ^13.5.2",
-        "psr/http-message": "^1.1",
+        "psr/http-message": "^1.1 || ^2.0",
         "seld/jsonlint": "^1.7.1",
         "squizlabs/php_codesniffer": "^4.0.4",
         "woohoolabs/coding-standard": "^2.5.0",
         "woohoolabs/releaser": "^1.2.0"
+    },
+    "conflict": {
+        "justinrainbow/json-schema": "<5.2.11"
     },
     "autoload": {
         "psr-4": {

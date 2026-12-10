@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "48374caaa8de45cac66228b1d3dbbf72",
+    "content-hash": "69380bb8cf6703552697f83dcbf32d01",
     "packages": [
         {
             "name": "laminas/laminas-diactoros",
@@ -204,16 +204,16 @@
         },
         {
             "name": "psr/http-message",
-            "version": "1.1",
+            "version": "2.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/php-fig/http-message.git",
-                "reference": "cb6ce4845ce34a8ad9e68117c10ee90a29919eba"
+                "reference": "402d35bcb92c70c026d1a6a9883f06b2ead23d71"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/php-fig/http-message/zipball/cb6ce4845ce34a8ad9e68117c10ee90a29919eba",
-                "reference": "cb6ce4845ce34a8ad9e68117c10ee90a29919eba",
+                "url": "https://api.github.com/repos/php-fig/http-message/zipball/402d35bcb92c70c026d1a6a9883f06b2ead23d71",
+                "reference": "402d35bcb92c70c026d1a6a9883f06b2ead23d71",
                 "shasum": ""
             },
             "require": {
@@ -222,7 +222,7 @@
             "type": "library",
             "extra": {
                 "branch-alias": {
-                    "dev-master": "1.1.x-dev"
+                    "dev-master": "2.0.x-dev"
                 }
             },
             "autoload": {
@@ -237,7 +237,7 @@
             "authors": [
                 {
                     "name": "PHP-FIG",
-                    "homepage": "http://www.php-fig.org/"
+                    "homepage": "https://www.php-fig.org/"
                 }
             ],
             "description": "Common interface for HTTP messages",
@@ -251,9 +251,9 @@
                 "response"
             ],
             "support": {
-                "source": "https://github.com/php-fig/http-message/tree/1.1"
+                "source": "https://github.com/php-fig/http-message/tree/2.0"
             },
-            "time": "2023-04-04T09:50:52+00:00"
+            "time": "2023-04-04T09:54:51+00:00"
         },
         {
             "name": "psr/http-server-handler",
@@ -445,34 +445,35 @@
         },
         {
             "name": "woohoolabs/yin",
-            "version": "4.3.0",
+            "version": "5.0.0-beta1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/woohoolabs/yin.git",
-                "reference": "3e650f6d53d31b6fa24e6b047bbb5e7e61942634"
+                "reference": "cc5557fcc37eec0cc8462bca87602284acc8da23"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/woohoolabs/yin/zipball/3e650f6d53d31b6fa24e6b047bbb5e7e61942634",
-                "reference": "3e650f6d53d31b6fa24e6b047bbb5e7e61942634",
+                "url": "https://api.github.com/repos/woohoolabs/yin/zipball/cc5557fcc37eec0cc8462bca87602284acc8da23",
+                "reference": "cc5557fcc37eec0cc8462bca87602284acc8da23",
                 "shasum": ""
             },
             "require": {
-                "php": "^7.1.0||^8.0.0",
-                "psr/http-message-implementation": "^1.0.0"
+                "php": "^8.1",
+                "psr/http-message": "^1.1 || ^2.0",
+                "psr/http-message-implementation": "^1.0 || ^2.0"
             },
             "require-dev": {
-                "justinrainbow/json-schema": "^5.2.0",
-                "laminas/laminas-diactoros": "^2.0.0",
-                "laminas/laminas-httphandlerrunner": "^1.0.0",
-                "phpstan/phpstan": "^0.12.0",
-                "phpstan/phpstan-phpunit": "^0.12.0",
-                "phpstan/phpstan-strict-rules": "^0.12.0",
-                "phpunit/phpunit": "^7.0.0||^8.2.0||^9.0.0",
-                "seld/jsonlint": "^1.7.0",
-                "squizlabs/php_codesniffer": "^3.5.1",
-                "woohoolabs/coding-standard": "^1.1.2",
-                "woohoolabs/releaser": "^1.1"
+                "justinrainbow/json-schema": "^6.16",
+                "laminas/laminas-diactoros": "^3.7",
+                "laminas/laminas-httphandlerrunner": "^2.13",
+                "phpstan/phpstan": "^2.4.0",
+                "phpstan/phpstan-phpunit": "^2.1.10",
+                "phpstan/phpstan-strict-rules": "^2.1.3",
+                "phpunit/phpunit": "^10.5.67 || ^11.5.58 || ^12.5.48 || ^13.5.2",
+                "seld/jsonlint": "^1.12.3",
+                "squizlabs/php_codesniffer": "^4.0.4",
+                "woohoolabs/coding-standard": "^2.5.0",
+                "woohoolabs/releaser": "^1.2"
             },
             "suggest": {
                 "justinrainbow/json-schema": "Allows to validate the request and response body against the JSON API schema",
@@ -484,6 +485,7 @@
                     "WoohooLabs\\Yin\\": "src/"
                 }
             },
+            "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "MIT"
             ],
@@ -504,8 +506,7 @@
                 "issues": "https://github.com/woohoolabs/yin/issues",
                 "source": "https://github.com/woohoolabs/yin"
             },
-            "abandoned": true,
-            "time": "2021-04-20T11:04:25+00:00"
+            "time": "2026-12-10T16:04:00+00:00"
         }
     ],
     "packages-dev": [
@@ -3293,7 +3294,9 @@
     ],
     "aliases": [],
     "minimum-stability": "stable",
-    "stability-flags": {},
+    "stability-flags": {
+        "woohoolabs/yin": 10
+    },
     "prefer-stable": false,
     "prefer-lowest": false,
     "platform": {

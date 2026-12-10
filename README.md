@@ -60,7 +60,12 @@ $ composer require woohoolabs/yin-middleware
 > Note: The tests and examples won't be downloaded by default. You have to use `composer require woohoolabs/yin-middleware --prefer-source`
 or clone the repository if you need them.
 
-Yin Middleware requires PHP 8.2 or later and uses Harmony 9. Use PSR-7 1.1 with Yin 4.2 or later in the 4.x series. Yin 5 also supports PSR-7 2.0.
+Yin Middleware 5 requires PHP 8.2 or later, Harmony 9 and Yin 5. It supports PSR-7 1.1 and 2.0.
+To install the beta, allow prereleases for both Yin packages:
+
+```bash
+$ composer require "woohoolabs/yin:^5.0.0-beta1" "woohoolabs/yin-middleware:^5.0.0-beta1"
+```
 
 ### Install the optional dependencies:
 
@@ -69,7 +74,7 @@ then you have to require the following dependencies too:
 
 ```bash
 $ composer require seld/jsonlint
-$ composer require justinrainbow/json-schema
+$ composer require "justinrainbow/json-schema:^5.2.11 || ^6.0"
 ```
 
 ## Basic Usage

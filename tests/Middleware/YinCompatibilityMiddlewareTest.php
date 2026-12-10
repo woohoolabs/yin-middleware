@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace WoohooLabs\YinMiddleware\Tests\Middleware;
 
+use Laminas\Diactoros\Response;
+use Laminas\Diactoros\ServerRequest;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
@@ -14,15 +16,10 @@ use WoohooLabs\Yin\JsonApi\Request\JsonApiRequestInterface;
 use WoohooLabs\YinMiddleware\Tests\Utils\DummyDeserializer;
 use WoohooLabs\YinMiddleware\Tests\Utils\DummyExceptionFactory;
 use WoohooLabs\YinMiddleware\Tests\Utils\SpyYinCompatibilityMiddleware;
-use Zend\Diactoros\Response;
-use Zend\Diactoros\ServerRequest;
 
 class YinCompatibilityMiddlewareTest extends TestCase
 {
-    /**
-     * @test
-     */
-    public function processServerRequest(): void
+    public function testProcessServerRequest(): void
     {
         $middleware = new SpyYinCompatibilityMiddleware(new DummyExceptionFactory(), new DummyDeserializer());
 
@@ -31,10 +28,7 @@ class YinCompatibilityMiddlewareTest extends TestCase
         $this->assertInstanceOf(JsonApiRequest::class, $middleware->getUpgradedRequest());
     }
 
-    /**
-     * @test
-     */
-    public function processYinRequest(): void
+    public function testProcessYinRequest(): void
     {
         $middleware = new SpyYinCompatibilityMiddleware();
 

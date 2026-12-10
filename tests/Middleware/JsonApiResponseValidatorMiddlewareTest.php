@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace WoohooLabs\YinMiddleware\Tests\Middleware;
 
+use Laminas\Diactoros\Response;
+use Laminas\Diactoros\ServerRequest;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
@@ -14,42 +16,31 @@ use WoohooLabs\Yin\JsonApi\Exception\ResponseBodyInvalidJsonApi;
 use WoohooLabs\Yin\JsonApi\Request\JsonApiRequest;
 use WoohooLabs\Yin\JsonApi\Request\JsonApiRequestInterface;
 use WoohooLabs\YinMiddleware\Middleware\JsonApiResponseValidatorMiddleware;
-use Zend\Diactoros\Response;
-use Zend\Diactoros\ServerRequest;
 
 class JsonApiResponseValidatorMiddlewareTest extends TestCase
 {
-    /**
-     * @test
-     */
-    public function successOnEmptyResponseBody(): void
+    public function testSuccessOnEmptyResponseBody(): void
     {
         $middleware = new JsonApiResponseValidatorMiddleware();
         $response = new Response();
 
-        $middleware->process($this->getRequest(), $this->createHandler($response));
+        $result = $middleware->process($this->getRequest(), $this->createHandler($response));
 
-        $this->addToAssertionCount(1);
+        $this->assertSame($response, $result);
     }
 
-    /**
-     * @test
-     */
-    public function successOnValidResponseBody(): void
+    public function testSuccessOnValidResponseBody(): void
     {
         $middleware = new JsonApiResponseValidatorMiddleware();
         $response = new Response();
         $response->getBody()->write($this->getValidResponseBody());
 
-        $middleware->process($this->getRequest(), $this->createHandler($response));
+        $result = $middleware->process($this->getRequest(), $this->createHandler($response));
 
-        $this->addToAssertionCount(1);
+        $this->assertSame($response, $result);
     }
 
-    /**
-     * @test
-     */
-    public function exceptionOnInvalidJsonResponseBody(): void
+    public function testExceptionOnInvalidJsonResponseBody(): void
     {
         $middleware = new JsonApiResponseValidatorMiddleware();
         $response = new Response();
@@ -60,10 +51,7 @@ class JsonApiResponseValidatorMiddlewareTest extends TestCase
         $middleware->process($this->getRequest(), $this->createHandler($response));
     }
 
-    /**
-     * @test
-     */
-    public function exceptionOnInvalidJsonApiResponseBody(): void
+    public function testExceptionOnInvalidJsonApiResponseBody(): void
     {
         $middleware = new JsonApiResponseValidatorMiddleware();
         $response = new Response();

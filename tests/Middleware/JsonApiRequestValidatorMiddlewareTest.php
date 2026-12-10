@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace WoohooLabs\YinMiddleware\Tests\Middleware;
 
+use Laminas\Diactoros\Response;
+use Laminas\Diactoros\ServerRequest;
+use Laminas\Diactoros\Stream;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
@@ -17,17 +20,10 @@ use WoohooLabs\Yin\JsonApi\Request\JsonApiRequest;
 use WoohooLabs\Yin\JsonApi\Request\JsonApiRequestInterface;
 use WoohooLabs\YinMiddleware\Exception\JsonApiRequestException;
 use WoohooLabs\YinMiddleware\Middleware\JsonApiRequestValidatorMiddleware;
-use Zend\Diactoros\Response;
-use Zend\Diactoros\ServerRequest;
-use Zend\Diactoros\Stream;
 
 class JsonApiRequestValidatorMiddlewareTest extends TestCase
 {
-    /**
-     * @doesNotPerformAssertions
-     * @test
-     */
-    public function successOnValidHeaders(): void
+    public function testSuccessOnValidHeaders(): void
     {
         $middleware = new JsonApiRequestValidatorMiddleware(
             null,
@@ -43,14 +39,12 @@ class JsonApiRequestValidatorMiddlewareTest extends TestCase
             ["content-type" => "application/vnd.api+json", "accept" => "application/vnd.api+json"]
         );
 
-        $middleware->process($request, $this->createHandler());
+        $response = $middleware->process($request, $this->createHandler());
+
+        $this->assertSame(200, $response->getStatusCode());
     }
 
-    /**
-     * @doesNotPerformAssertions
-     * @test
-     */
-    public function successOnMissingHeaders(): void
+    public function testSuccessOnMissingHeaders(): void
     {
         $middleware = new JsonApiRequestValidatorMiddleware(
             null,
@@ -62,13 +56,12 @@ class JsonApiRequestValidatorMiddlewareTest extends TestCase
 
         $request = $this->createRequest();
 
-        $middleware->process($request, $this->createHandler());
+        $response = $middleware->process($request, $this->createHandler());
+
+        $this->assertSame(200, $response->getStatusCode());
     }
 
-    /**
-     * @test
-     */
-    public function exceptionOnInvalidContentTypeHeader(): void
+    public function testExceptionOnInvalidContentTypeHeader(): void
     {
         $middleware = new JsonApiRequestValidatorMiddleware(
             null,
@@ -84,10 +77,7 @@ class JsonApiRequestValidatorMiddlewareTest extends TestCase
         $middleware->process($request, $this->createHandler());
     }
 
-    /**
-     * @test
-     */
-    public function exceptionOnInvalidAcceptHeader(): void
+    public function testExceptionOnInvalidAcceptHeader(): void
     {
         $middleware = new JsonApiRequestValidatorMiddleware(
             null,
@@ -103,11 +93,7 @@ class JsonApiRequestValidatorMiddlewareTest extends TestCase
         $middleware->process($request, $this->createHandler());
     }
 
-    /**
-     * @doesNotPerformAssertions
-     * @test
-     */
-    public function successOnValidQueryParams(): void
+    public function testSuccessOnValidQueryParams(): void
     {
         $middleware = new JsonApiRequestValidatorMiddleware(
             null,
@@ -118,13 +104,12 @@ class JsonApiRequestValidatorMiddlewareTest extends TestCase
         );
         $request = $this->createRequest(["page" => ["number" => "1", "size" => "10"]]);
 
-        $middleware->process($request, $this->createHandler());
+        $response = $middleware->process($request, $this->createHandler());
+
+        $this->assertSame(200, $response->getStatusCode());
     }
 
-    /**
-     * @test
-     */
-    public function exceptionOnInvalidQueryParams(): void
+    public function testExceptionOnInvalidQueryParams(): void
     {
         $middleware = new JsonApiRequestValidatorMiddleware(
             null,
@@ -140,11 +125,7 @@ class JsonApiRequestValidatorMiddlewareTest extends TestCase
         $middleware->process($request, $this->createHandler());
     }
 
-    /**
-     * @test
-     * @doesNotPerformAssertions
-     */
-    public function successOnEmptyRequestBody(): void
+    public function testSuccessOnEmptyRequestBody(): void
     {
         $middleware = new JsonApiRequestValidatorMiddleware(
             null,
@@ -156,14 +137,12 @@ class JsonApiRequestValidatorMiddlewareTest extends TestCase
 
         $request = $this->createRequest();
 
-        $middleware->process($request, $this->createHandler());
+        $response = $middleware->process($request, $this->createHandler());
+
+        $this->assertSame(200, $response->getStatusCode());
     }
 
-    /**
-     * @test
-     * @doesNotPerformAssertions
-     */
-    public function successOnValidRequestBody(): void
+    public function testSuccessOnValidRequestBody(): void
     {
         $middleware = new JsonApiRequestValidatorMiddleware(
             null,
@@ -175,13 +154,12 @@ class JsonApiRequestValidatorMiddlewareTest extends TestCase
 
         $request = $this->createRequest([], $this->getValidRequestBody());
 
-        $middleware->process($request, $this->createHandler());
+        $response = $middleware->process($request, $this->createHandler());
+
+        $this->assertSame(200, $response->getStatusCode());
     }
 
-    /**
-     * @test
-     */
-    public function exceptionOnServerRequest(): void
+    public function testExceptionOnServerRequest(): void
     {
         $middleware = new JsonApiRequestValidatorMiddleware();
 
@@ -190,10 +168,7 @@ class JsonApiRequestValidatorMiddlewareTest extends TestCase
         $middleware->process(new ServerRequest(), $this->createHandler());
     }
 
-    /**
-     * @test
-     */
-    public function exceptionOnInvalidJsonRequestBody(): void
+    public function testExceptionOnInvalidJsonRequestBody(): void
     {
         $middleware = new JsonApiRequestValidatorMiddleware(
             null,
@@ -246,7 +221,7 @@ EOF;
 
     /**
      * @param array<mixed, mixed> $queryParams
-     * @param array<mixed, mixed> $headers
+     * @param array<string, string|string[]> $headers
      */
     private function createRequest(array $queryParams = [], string $body = "", array $headers = []): JsonApiRequestInterface
     {

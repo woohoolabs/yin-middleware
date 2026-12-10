@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace WoohooLabs\YinMiddleware\Tests\Middleware;
 
+use Laminas\Diactoros\Response;
+use Laminas\Diactoros\ServerRequest;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
@@ -13,17 +15,12 @@ use WoohooLabs\Yin\JsonApi\Request\JsonApiRequest;
 use WoohooLabs\Yin\JsonApi\Request\JsonApiRequestInterface;
 use WoohooLabs\YinMiddleware\Middleware\JsonApiExceptionHandlerMiddleware;
 use WoohooLabs\YinMiddleware\Tests\Utils\DummyException;
-use Zend\Diactoros\Response;
-use Zend\Diactoros\ServerRequest;
 
 use function json_decode;
 
 class JsonApiErrorHandlerMiddlewareTest extends TestCase
 {
-    /**
-     * @test
-     */
-    public function exceptionWhenNotCatching(): void
+    public function testExceptionWhenNotCatching(): void
     {
         $middleware = new JsonApiExceptionHandlerMiddleware($this->createResponse(), false, false);
 
@@ -32,10 +29,7 @@ class JsonApiErrorHandlerMiddlewareTest extends TestCase
         $middleware->process($this->createRequest(), $this->createHandler());
     }
 
-    /**
-     * @test
-     */
-    public function responseWhenException(): void
+    public function testResponseWhenException(): void
     {
         $middleware = new JsonApiExceptionHandlerMiddleware($this->createResponse(), true, false);
 
@@ -44,10 +38,7 @@ class JsonApiErrorHandlerMiddlewareTest extends TestCase
         $this->assertEquals("555", $response->getStatusCode());
     }
 
-    /**
-     * @test
-     */
-    public function notVerboseResponseWhenException(): void
+    public function testNotVerboseResponseWhenException(): void
     {
         $middleware = new JsonApiExceptionHandlerMiddleware($this->createResponse(), true, false);
 
@@ -56,10 +47,7 @@ class JsonApiErrorHandlerMiddlewareTest extends TestCase
         $this->assertArrayNotHasKey("meta", $this->getBody($response));
     }
 
-    /**
-     * @test
-     */
-    public function verboseResponseWhenException(): void
+    public function testVerboseResponseWhenException(): void
     {
         $middleware = new JsonApiExceptionHandlerMiddleware($this->createResponse(), true, true);
         $response = $middleware->process($this->createRequest(), $this->createHandler());

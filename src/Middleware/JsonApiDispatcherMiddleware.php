@@ -7,6 +7,7 @@ namespace WoohooLabs\YinMiddleware\Middleware;
 use Psr\Container\ContainerInterface;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
+use Psr\Http\Message\StreamFactoryInterface;
 use Psr\Http\Server\MiddlewareInterface;
 use Psr\Http\Server\RequestHandlerInterface;
 use WoohooLabs\Yin\JsonApi\Exception\DefaultExceptionFactory;
@@ -17,6 +18,7 @@ use WoohooLabs\Yin\JsonApi\Serializer\JsonSerializer;
 use WoohooLabs\Yin\JsonApi\Serializer\SerializerInterface;
 use WoohooLabs\YinMiddleware\Exception\JsonApiRequestException;
 use WoohooLabs\YinMiddleware\Internal\ControllerAction;
+use WoohooLabs\YinMiddleware\Internal\DownstreamResponseFactory;
 
 /** @deprecated Use \WoohooLabs\YinMiddleware\JsonApiDispatcher as the terminal request handler instead. */
 class JsonApiDispatcherMiddleware implements MiddlewareInterface
@@ -27,6 +29,7 @@ class JsonApiDispatcherMiddleware implements MiddlewareInterface
     protected string $handlerAttributeName;
 
     public function __construct(
+        private readonly StreamFactoryInterface $streamFactory,
         ?ContainerInterface $container = null,
         ?ExceptionFactoryInterface $exceptionFactory = null,
         ?SerializerInterface $serializer = null,
@@ -43,9 +46,9 @@ class JsonApiDispatcherMiddleware implements MiddlewareInterface
         $callable = $request->getAttribute($this->handlerAttributeName);
         $jsonApiRequest = $this->getJsonApiRequest($request);
 
-        $response = $handler->handle($jsonApiRequest);
+        $factory = new DownstreamResponseFactory($handler->handle($jsonApiRequest), $this->streamFactory);
 
-        $jsonApi = new JsonApi($jsonApiRequest, $response, $this->exceptionFactory, $this->serializer);
+        $jsonApi = new JsonApi($jsonApiRequest, $factory, $this->exceptionFactory, $this->serializer);
 
         return ControllerAction::dispatch($callable, $jsonApi, $this->container);
     }

@@ -35,7 +35,7 @@ final readonly class JsonApiDispatcher implements RequestHandlerInterface
             throw new JsonApiRequestException();
         }
 
-        $jsonApi = new JsonApi($request, $this->responseFactory->createResponse(), $this->exceptionFactory, $this->serializer);
+        $jsonApi = new JsonApi($request, $this->responseFactory, $this->exceptionFactory, $this->serializer);
 
         return ControllerAction::dispatch($request->getAttribute($this->handlerAttributeName), $jsonApi, $this->container);
     }

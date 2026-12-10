@@ -64,7 +64,7 @@ Yin Middleware 5 requires PHP 8.2 or later, Harmony 9 and Yin 5. It supports PSR
 To install the beta, allow prereleases for both Yin packages:
 
 ```bash
-$ composer require "woohoolabs/yin:^5.0.0-beta1" "woohoolabs/yin-middleware:^5.0.0-beta1"
+$ composer require "woohoolabs/yin:^5.0.0-beta2" "woohoolabs/yin-middleware:^5.0.0-beta2"
 ```
 
 ### Install the optional dependencies:
@@ -173,12 +173,12 @@ The dispatcher passes a `JsonApi` instance to the controller:
 public function myAction(JsonApi $jsonApi): ResponseInterface;
 ```
 
-Existing pipelines can still register `JsonApiDispatcherMiddleware` as their last middleware.
+Existing pipelines can register `new JsonApiDispatcherMiddleware($streamFactory)` as their last middleware. It keeps the headers from the downstream handler and uses the PSR-17 stream factory to give each controller response a fresh body.
 This adapter is deprecated. Move dispatch to the Harmony constructor when upgrading.
 
 Available configuration options for the dispatcher (they can be passed to the constructor):
 
-- `responseFactory`: A PSR-17 factory for the initial controller response.
+- `responseFactory`: A PSR-17 factory that creates each response requested by the controller.
 - `container`: A [PSR-11 compliant](https://www.php-fig.org/psr/psr-11/) container instance to be used to instantiate
 the controller
 - `exceptionFactory`: The [ExceptionFactoryInterface](https://github.com/woohoolabs/yin/#exceptions) instance to be

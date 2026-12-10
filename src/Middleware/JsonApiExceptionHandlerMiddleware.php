@@ -81,7 +81,7 @@ class JsonApiExceptionHandlerMiddleware implements MiddlewareInterface
 
     protected function createResponder(JsonApiRequestInterface $request): Responder
     {
-        return new Responder($request, $this->responseFactory->createResponse(), $this->exceptionFactory, $this->serializer);
+        return new Responder($request, $this->responseFactory, $this->exceptionFactory, $this->serializer);
     }
 
     protected function getJsonApiRequest(ServerRequestInterface $request): JsonApiRequestInterface

@@ -15,6 +15,8 @@ use Psr\Http\Server\MiddlewareInterface;
 use Psr\Http\Server\RequestHandlerInterface;
 use WoohooLabs\Harmony\Harmony;
 use WoohooLabs\Yin\JsonApi\Exception\ResourceNotFound;
+use WoohooLabs\Yin\JsonApi\JsonApi;
+use WoohooLabs\Yin\JsonApi\Schema\Document\MetaDocument;
 use WoohooLabs\YinMiddleware\Exception\JsonApiRequestException;
 use WoohooLabs\YinMiddleware\JsonApiDispatcher;
 use WoohooLabs\YinMiddleware\Middleware\YinCompatibilityMiddleware;
@@ -27,7 +29,8 @@ final class JsonApiDispatcherTest extends TestCase
         $factory = $this->createMock(ResponseFactoryInterface::class);
         $factory->expects(self::once())
             ->method("createResponse")
-            ->willReturn((new Response())->withHeader("X-Example", "factory"));
+            ->with(201)
+            ->willReturn((new Response())->withStatus(201)->withHeader("X-Example", "factory"));
         $pipeline = (new Harmony(new JsonApiDispatcher($factory, handlerAttributeName: "controller")))
             ->withMiddleware(new YinCompatibilityMiddleware());
 
@@ -35,6 +38,21 @@ final class JsonApiDispatcherTest extends TestCase
 
         self::assertSame(201, $response->getStatusCode());
         self::assertSame("factory", $response->getHeaderLine("X-Example"));
+    }
+
+    public function testControllerCanReturnAStandaloneMetaDocument(): void
+    {
+        $pipeline = (new Harmony(new JsonApiDispatcher(new ResponseFactory())))
+            ->withMiddleware(new YinCompatibilityMiddleware());
+        $request = (new ServerRequest())->withAttribute(
+            "__action",
+            static fn (JsonApi $api): ResponseInterface => $api->respond()->okWithMeta(new MetaDocument(["count" => 42]))
+        );
+
+        $response = $pipeline->handle($request);
+
+        self::assertSame(200, $response->getStatusCode());
+        self::assertSame('{"meta":{"count":42}}', (string) $response->getBody());
     }
 
     public function testEarlyResponseSkipsDispatch(): void
@@ -55,7 +73,9 @@ final class JsonApiDispatcherTest extends TestCase
 
     public function testMissingRouteThrowsJsonApiException(): void
     {
-        $pipeline = (new Harmony(new JsonApiDispatcher(new ResponseFactory())))
+        $factory = $this->createMock(ResponseFactoryInterface::class);
+        $factory->expects(self::never())->method("createResponse");
+        $pipeline = (new Harmony(new JsonApiDispatcher($factory)))
             ->withMiddleware(new YinCompatibilityMiddleware());
 
         $this->expectException(ResourceNotFound::class);

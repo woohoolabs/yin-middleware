@@ -21,7 +21,7 @@
         "psr/http-message-implementation": "^1.0.0||^2.0.0",
         "psr/http-server-middleware": "^1.0.0",
         "woohoolabs/harmony": "^9.0",
-        "woohoolabs/yin": "^5.0.0-beta1"
+        "woohoolabs/yin": "^5.0.0-beta2"
     },
     "require-dev": {
         "justinrainbow/json-schema": "^5.2.11 || ^6.0",

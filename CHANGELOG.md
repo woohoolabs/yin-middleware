@@ -1,3 +1,10 @@
+## Unreleased
+
+CHANGED:
+
+- Require Yin 5.0.0-beta2 and pass the response factory through to Yin for each controller and exception response (__BREAKING CHANGE__)
+- Pass a PSR-17 stream factory as the first argument of the deprecated `JsonApiDispatcherMiddleware`. It retains downstream headers and creates an independent body for each response (__BREAKING CHANGE__)
+
 ## 5.0.0-beta1 - 2026-12-10
 
 ADDED:

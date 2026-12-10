@@ -9,6 +9,7 @@ use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\MiddlewareInterface;
 use Psr\Http\Server\RequestHandlerInterface;
+use WoohooLabs\Harmony\Container\BasicContainer;
 use WoohooLabs\Yin\JsonApi\Exception\DefaultExceptionFactory;
 use WoohooLabs\Yin\JsonApi\Exception\ExceptionFactoryInterface;
 use WoohooLabs\Yin\JsonApi\JsonApi;
@@ -17,6 +18,8 @@ use WoohooLabs\Yin\JsonApi\Serializer\JsonSerializer;
 use WoohooLabs\Yin\JsonApi\Serializer\SerializerInterface;
 use WoohooLabs\YinMiddleware\Exception\JsonApiRequestException;
 
+use function array_is_list;
+use function count;
 use function is_array;
 use function is_callable;
 use function is_string;
@@ -53,17 +56,19 @@ class JsonApiDispatcherMiddleware implements MiddlewareInterface
 
         $jsonApi = new JsonApi($jsonApiRequest, $response, $this->exceptionFactory, $this->serializer);
 
-        if (is_array($callable) && is_string($callable[0])) {
-            $object = $this->container !== null ? $this->container->get($callable[0]) : new $callable[0]();
-            $response = $object->{$callable[1]}($jsonApi);
-        } else {
-            if ($this->container !== null && !is_callable($callable)) {
-                $callable = $this->container->get($callable);
-            }
-            $response = $callable($jsonApi);
+        if (is_array($callable) && array_is_list($callable) && count($callable) === 2 && is_string($callable[0]) && is_string($callable[1])) {
+            $container = $this->container ?? new BasicContainer();
+            $callable = [$container->get($callable[0]), $callable[1]];
+        } elseif (is_string($callable) && !is_callable($callable)) {
+            $container = $this->container ?? new BasicContainer();
+            $callable = $container->get($callable);
         }
 
-        return $response;
+        if (!is_callable($callable)) {
+            throw $this->exceptionFactory->createResourceNotFoundException($jsonApiRequest);
+        }
+
+        return $callable($jsonApi);
     }
 
     protected function getJsonApiRequest(ServerRequestInterface $request): JsonApiRequestInterface

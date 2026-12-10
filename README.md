@@ -42,11 +42,11 @@ The only thing you need before getting started is [Composer](https://getcomposer
 ### Install a PSR-7 implementation:
 
 Because Yin Middleware requires a PSR-7 implementation (a package which provides the `psr/http-message-implementation` virtual
-package), you must install one first. You may use [Zend Diactoros](https://github.com/zendframework/zend-diactoros) or
+package), you must install one first. You may use [Laminas Diactoros](https://github.com/laminas/laminas-diactoros) or
 any other library of your preference:
 
 ```bash
-$ composer require zendframework/zend-diactoros
+$ composer require laminas/laminas-diactoros
 ```
 
 ### Install Yin Middleware:
@@ -60,7 +60,7 @@ $ composer require woohoolabs/yin-middleware
 > Note: The tests and examples won't be downloaded by default. You have to use `composer require woohoolabs/yin-middleware --prefer-source`
 or clone the repository if you need them.
 
-Yin Middleware 4.1 requires PHP 7.4 at least, but you may use Yin Middleware 4.0.0 for PHP 7.1.
+Yin Middleware requires PHP 8.2 or later and uses Harmony 9. Use PSR-7 1.1 with Yin 4. Yin 5 also supports PSR-7 2.0.
 
 ### Install the optional dependencies:
 
@@ -95,7 +95,8 @@ request object to `JsonApiRequest`, which is suitable for working with Yin. Plea
 precede any other middleware that uses `JsonApiRequest` as `$request` parameter.
 
 ```php
-$harmony->addMiddleware(new YinCompatibilityMiddleware());
+$harmony = new \WoohooLabs\Harmony\Harmony(new \Laminas\Diactoros\ResponseFactory());
+$harmony = $harmony->withMiddleware(new YinCompatibilityMiddleware());
 ```
 
 Available configuration options for the middleware (they can be passed to the constructor):
@@ -110,7 +111,7 @@ PSR-7 request against the JSON and the JSON:API schema. Just add it to your
 application (the example is for [Woohoo Labs. Harmony](https://github.com/woohoolabs/harmony)):
 
 ```php
-$harmony->addMiddleware(new JsonApiRequestValidatorMiddleware());
+$harmony = $harmony->withMiddleware(new JsonApiRequestValidatorMiddleware());
 ```
 
 If validation fails, an exception containing the appropriate JSON:API errors will be thrown. If you want to customize
@@ -131,7 +132,7 @@ The middleware is mainly useful in a development environment, and it is able to 
 JSON and the JSON:API schema. Just add it to your application (the example is for [Woohoo Labs. Harmony](https://github.com/woohoolabs/harmony)):
 
 ```php
-$harmony->addMiddleware(new JsonApiResponseValidatorMiddleware());
+$harmony = $harmony->withMiddleware(new JsonApiResponseValidatorMiddleware());
 ```
 
 If validation fails, an exception containing the appropriate JSON:API errors will be thrown. If you want to customize
@@ -151,7 +152,7 @@ This middleware is able to dispatch JSON:API-aware controllers. Just add it to y
 [Woohoo Labs. Harmony](https://github.com/woohoolabs/harmony)):
 
 ```php
-$harmony->addMiddleware(new JsonApiDispatcherMiddleware());
+$harmony = $harmony->withMiddleware(new JsonApiDispatcherMiddleware());
 ```
 
 This middleware works exactly as [the one in Woohoo Labs. Harmony](https://github.com/woohoolabs/harmony#using-your-favourite-di-container-with-harmony),

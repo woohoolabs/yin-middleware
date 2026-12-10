@@ -1,8 +1,13 @@
-## 4.3.0 - unreleased
+## Unreleased
 
 ADDED:
 
+- Test on PHP 8.5 and 8.6 with PHPUnit 13.
+
 CHANGED:
+
+- Require PHP 8.2 or later and Harmony 9 (__BREAKING CHANGE__)
+- Support PSR Container 2, PSR-7 2 and Yin 5 while keeping compatibility with Yin 4.
 
 REMOVED:
 

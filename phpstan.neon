@@ -1,11 +1,20 @@
 parameters:
     bootstrapFiles:
         - vendor/autoload.php
-    ignoreErrors:
-        -
-            message: '#^Variable method call on mixed\.#'
-            path: src/Middleware/JsonApiDispatcherMiddleware.php
-        - '#^Dynamic call to static method PHPUnit\\Framework\\.*$#'
+    checkBenevolentUnionTypes: true
+    checkMissingCallableSignature: true
+    checkUninitializedProperties: true
+    checkTooWideParameterOutInProtectedAndPublicMethods: true
+    checkTooWideReturnTypesInProtectedAndPublicMethods: true
+    checkTooWideThrowTypesInProtectedAndPublicMethods: true
+    reportPossiblyNonexistentConstantArrayOffset: true
+    reportAnyTypeWideningInVarTag: true
+    reportIgnoresWithoutComments: true
+    reportAlwaysTrueInLastCondition: true
+    rememberPossiblyImpureFunctionValues: false
+    exceptions:
+        check:
+            throwTypeCovariance: true
 
 includes:
     - vendor/phpstan/phpstan/conf/bleedingEdge.neon

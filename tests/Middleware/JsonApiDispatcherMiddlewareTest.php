@@ -4,26 +4,29 @@ declare(strict_types=1);
 
 namespace WoohooLabs\YinMiddleware\Tests\Middleware;
 
+use Laminas\Diactoros\Response;
+use Laminas\Diactoros\ResponseFactory;
+use Laminas\Diactoros\ServerRequest;
 use PHPUnit\Framework\TestCase;
+use Psr\Container\ContainerInterface;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\RequestHandlerInterface;
+use stdClass;
+use WoohooLabs\Harmony\Harmony;
 use WoohooLabs\Yin\JsonApi\Exception\DefaultExceptionFactory;
 use WoohooLabs\Yin\JsonApi\Exception\ResourceNotFound;
+use WoohooLabs\Yin\JsonApi\JsonApi;
 use WoohooLabs\Yin\JsonApi\Request\JsonApiRequest;
 use WoohooLabs\Yin\JsonApi\Request\JsonApiRequestInterface;
 use WoohooLabs\YinMiddleware\Exception\JsonApiRequestException;
 use WoohooLabs\YinMiddleware\Middleware\JsonApiDispatcherMiddleware;
+use WoohooLabs\YinMiddleware\Middleware\YinCompatibilityMiddleware;
 use WoohooLabs\YinMiddleware\Tests\Utils\FakeController;
-use Zend\Diactoros\Response;
-use Zend\Diactoros\ServerRequest;
 
 class JsonApiDispatcherMiddlewareTest extends TestCase
 {
-    /**
-     * @test
-     */
-    public function error404WhenActionIsNull(): void
+    public function testError404WhenActionIsNull(): void
     {
         $middleware = new JsonApiDispatcherMiddleware();
 
@@ -32,10 +35,7 @@ class JsonApiDispatcherMiddlewareTest extends TestCase
         $middleware->process($this->createRequest(null), $this->createHandler());
     }
 
-    /**
-     * @test
-     */
-    public function exceptionOnInvalidServerRequest(): void
+    public function testExceptionOnInvalidServerRequest(): void
     {
         $middleware = new JsonApiDispatcherMiddleware();
 
@@ -44,10 +44,7 @@ class JsonApiDispatcherMiddlewareTest extends TestCase
         $middleware->process(new ServerRequest(), $this->createHandler());
     }
 
-    /**
-     * @test
-     */
-    public function invokeAsCallableObject(): void
+    public function testInvokeAsCallableObject(): void
     {
         $middleware = new JsonApiDispatcherMiddleware();
 
@@ -56,10 +53,43 @@ class JsonApiDispatcherMiddlewareTest extends TestCase
         $this->assertEquals("201", $response->getStatusCode());
     }
 
-    /**
-     * @test
-     */
-    public function invokeAsFunction(): void
+    public function testDispatchesAControllerThroughHarmony(): void
+    {
+        $pipeline = (new Harmony(new ResponseFactory()))
+            ->withMiddleware(new YinCompatibilityMiddleware())
+            ->withMiddleware(new JsonApiDispatcherMiddleware());
+        $request = (new ServerRequest())->withAttribute("__action", [FakeController::class, "__invoke"]);
+
+        self::assertSame(201, $pipeline->handle($request)->getStatusCode());
+    }
+
+    public function testContainerResolvesControllerEvenWhenItsMethodIsStatic(): void
+    {
+        $controller = new class {
+            public static function dispatch(JsonApi $api): ResponseInterface
+            {
+                return $api->getResponse()->withStatus(202);
+            }
+        };
+        $replacement = new class {
+            public function dispatch(JsonApi $api): ResponseInterface
+            {
+                return $api->getResponse()->withStatus(204);
+            }
+        };
+        $container = $this->createMock(ContainerInterface::class);
+        $container->expects(self::once())
+            ->method("get")
+            ->with($controller::class)
+            ->willReturn($replacement);
+        $middleware = new JsonApiDispatcherMiddleware($container);
+
+        $response = $middleware->process($this->createRequest([$controller::class, "dispatch"]), $this->createHandler());
+
+        self::assertSame(204, $response->getStatusCode());
+    }
+
+    public function testInvokeAsFunction(): void
     {
         $middleware = new JsonApiDispatcherMiddleware();
 
@@ -68,7 +98,41 @@ class JsonApiDispatcherMiddlewareTest extends TestCase
         $this->assertEquals("201", $response->getStatusCode());
     }
 
-    private function createRequest(?callable $action): JsonApiRequestInterface
+    public function testDispatchesTheControllerRegisteredUnderAServiceId(): void
+    {
+        $container = $this->createMock(ContainerInterface::class);
+        $container->expects(self::once())
+            ->method("get")
+            ->with("action.create")
+            ->willReturn(new FakeController());
+        $middleware = new JsonApiDispatcherMiddleware($container);
+
+        $response = $middleware->process($this->createRequest("action.create"), $this->createHandler());
+
+        self::assertSame(201, $response->getStatusCode());
+    }
+
+    public function testDispatchesAnInvokableClassWithoutAnExplicitContainer(): void
+    {
+        $middleware = new JsonApiDispatcherMiddleware();
+
+        $response = $middleware->process($this->createRequest(FakeController::class), $this->createHandler());
+
+        self::assertSame(201, $response->getStatusCode());
+    }
+
+    public function testThrowsResourceNotFoundWhenTheResolvedObjectIsNotCallable(): void
+    {
+        $middleware = new JsonApiDispatcherMiddleware();
+        $this->expectException(ResourceNotFound::class);
+
+        $middleware->process($this->createRequest(stdClass::class), $this->createHandler());
+    }
+
+    /**
+     * @param (callable(JsonApi): ResponseInterface)|string|null $action
+     */
+    private function createRequest(callable|string|null $action): JsonApiRequestInterface
     {
         $request = new ServerRequest();
         $request = $request->withAttribute("__action", $action);

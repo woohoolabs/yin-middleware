@@ -85,7 +85,7 @@ The following sections will guide you through how to use and configure the provi
 
 > Note: When passing a `ServerRequestInterface` instance to your middleware dispatcher, a
 `WoohooLabs\Yin\JsonApi\Request\JsonApiRequestInterface` instance must be used in fact (the `WoohooLabs\Yin\JsonApi\Request\JsonApiRequest`
-class possibly), otherwise the `JsonApiDispatcherMiddleware` and the `JsonApiExceptionHandlerMiddleware` will throw an
+class possibly), otherwise the `JsonApiDispatcher` and the `JsonApiExceptionHandlerMiddleware` will throw an
 exception.
 
 ### YinCompatibilityMiddleware
@@ -95,7 +95,7 @@ request object to `JsonApiRequest`, which is suitable for working with Yin. Plea
 precede any other middleware that uses `JsonApiRequest` as `$request` parameter.
 
 ```php
-$harmony = new \WoohooLabs\Harmony\Harmony(new \Laminas\Diactoros\ResponseFactory());
+$harmony = new \WoohooLabs\Harmony\Harmony(new \WoohooLabs\YinMiddleware\JsonApiDispatcher(new \Laminas\Diactoros\ResponseFactory()));
 $harmony = $harmony->withMiddleware(new YinCompatibilityMiddleware());
 ```
 
@@ -146,39 +146,39 @@ Available configuration options for the middleware (they can be passed to the co
 - `validateJsonBody`: If true, the response body gets validated against the JSON schema
 - `validateJsonApiBody`: If true, the response is validated against the JSON:API schema
 
-### JsonApiDispatcherMiddleware
+### JsonApiDispatcher
 
-This middleware is able to dispatch JSON:API-aware controllers. Just add it to your application (the example is for
-[Woohoo Labs. Harmony](https://github.com/woohoolabs/harmony)):
+Pass the dispatcher as the terminal request handler to Harmony 9. The router sets the action on the request.
+The controller runs once all middleware have delegated the request.
 
 ```php
-$harmony = $harmony->withMiddleware(new JsonApiDispatcherMiddleware());
+use Laminas\Diactoros\ResponseFactory;
+use WoohooLabs\Harmony\Harmony;
+use WoohooLabs\YinMiddleware\JsonApiDispatcher;
+use WoohooLabs\YinMiddleware\Middleware\YinCompatibilityMiddleware;
+
+$harmony = (new Harmony(new JsonApiDispatcher(new ResponseFactory(), $container)))
+    ->withMiddleware(new YinCompatibilityMiddleware());
 ```
 
-This middleware works exactly as [the one in Woohoo Labs. Harmony](https://github.com/woohoolabs/harmony#using-your-favourite-di-container-with-harmony),
-the only difference is that it dispatches controller actions with the following signature:
+The dispatcher passes a `JsonApi` instance to the controller:
 
 ```php
 public function myAction(JsonApi $jsonApi): ResponseInterface;
 ```
 
-instead of:
+Existing pipelines can still register `JsonApiDispatcherMiddleware` as their last middleware.
+This adapter is deprecated. Move dispatch to the Harmony constructor when upgrading.
 
-```php
-public function myAction(ServerRequestInterface $request, ResponseInterface $response): ResponseInterface;
-```
+Available configuration options for the dispatcher (they can be passed to the constructor):
 
-The difference is subtle, as the `$jsonApi` object contains a PSR-7 compatible request, and PSR-7 responses can also be
-created with it. Learn more from the documentation of [Woohoo Labs. Yin](https://github.com/woohoolabs/yin#jsonapi-class).
-
-Available configuration options for the middleware (they can be passed to the constructor):
-
+- `responseFactory`: A PSR-17 factory for the initial controller response.
 - `container`: A [PSR-11 compliant](https://www.php-fig.org/psr/psr-11/) container instance to be used to instantiate
 the controller
 - `exceptionFactory`: The [ExceptionFactoryInterface](https://github.com/woohoolabs/yin/#exceptions) instance to be
 used (e.g.: when dispatching fails)
 - `serializer`: The [SerializerInterface](https://github.com/woohoolabs/yin/#custom-serialization) instance to be used
-- `handlerAttribute`: The name of the request attribute which stores a dispatchable controller (it is usually
+- `handlerAttributeName`: The name of the request attribute which stores a dispatchable controller (it is usually
 provided by a router).
 
 ### JsonApiExceptionHandlerMiddleware

@@ -17,6 +17,7 @@
     "require": {
         "php": "^8.2",
         "psr/container": "^1.0.0||^2.0.0",
+        "psr/http-factory": "^1.0",
         "psr/http-message-implementation": "^1.0.0||^2.0.0",
         "psr/http-server-middleware": "^1.0.0",
         "woohoolabs/harmony": "^9.0",

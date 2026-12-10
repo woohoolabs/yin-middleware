@@ -20,6 +20,8 @@ REMOVED:
 
 FIXED:
 
+- Preserve the response stream position during validation. Pass a PSR-17 stream factory to validate non-seekable responses and keep their body readable.
+
 ## 4.2.1 - 2020-06-23
 
 ADDED:

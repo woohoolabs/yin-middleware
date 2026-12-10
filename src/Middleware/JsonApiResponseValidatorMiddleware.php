@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace WoohooLabs\YinMiddleware\Middleware;
 
+use LogicException;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
+use Psr\Http\Message\StreamFactoryInterface;
 use Psr\Http\Server\MiddlewareInterface;
 use Psr\Http\Server\RequestHandlerInterface;
 use WoohooLabs\Yin\JsonApi\Exception\ExceptionFactoryInterface;
@@ -23,7 +25,8 @@ class JsonApiResponseValidatorMiddleware extends JsonApiMessageValidator impleme
         ?SerializerInterface $serializer = null,
         bool $includeOriginalMessageInResponse = true,
         bool $lintBody = true,
-        bool $validateBody = true
+        bool $validateBody = true,
+        private readonly ?StreamFactoryInterface $streamFactory = null
     ) {
         parent::__construct($includeOriginalMessageInResponse, $lintBody, $validateBody, $exceptionFactory);
         $serializer = $serializer ?? new JsonSerializer();
@@ -38,12 +41,34 @@ class JsonApiResponseValidatorMiddleware extends JsonApiMessageValidator impleme
     {
         $response = $handler->handle($request);
 
-        if ($this->validateJsonBody) {
-            $this->validator->validateJsonBody($response);
+        if ($this->validateJsonBody === false && $this->validateJsonApiBody === false) {
+            return $response;
         }
 
-        if ($this->validateJsonApiBody) {
-            $this->validator->validateJsonApiBody($response);
+        $body = $response->getBody();
+        if ($body->isSeekable() === false) {
+            $buffer = $this->streamFactory?->createStream();
+            if ($buffer === null || $buffer->isSeekable() === false || $buffer->isWritable() === false) {
+                throw new LogicException("Validating a non-seekable response requires a stream factory that creates a writable, seekable stream.");
+            }
+
+            $buffer->write($body->getContents());
+            $buffer->rewind();
+            $response = $response->withBody($buffer);
+            $body = $buffer;
+        }
+
+        $position = $body->tell();
+        try {
+            if ($this->validateJsonBody) {
+                $this->validator->validateJsonBody($response);
+            }
+
+            if ($this->validateJsonApiBody) {
+                $this->validator->validateJsonApiBody($response);
+            }
+        } finally {
+            $body->seek($position);
         }
 
         return $response;

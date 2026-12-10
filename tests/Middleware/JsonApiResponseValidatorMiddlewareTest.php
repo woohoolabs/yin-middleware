@@ -6,9 +6,12 @@ namespace WoohooLabs\YinMiddleware\Tests\Middleware;
 
 use Laminas\Diactoros\Response;
 use Laminas\Diactoros\ServerRequest;
+use Laminas\Diactoros\StreamFactory;
+use LogicException;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
+use Psr\Http\Message\StreamInterface;
 use Psr\Http\Server\RequestHandlerInterface;
 use WoohooLabs\Yin\JsonApi\Exception\DefaultExceptionFactory;
 use WoohooLabs\Yin\JsonApi\Exception\ResponseBodyInvalidJson;
@@ -60,6 +63,63 @@ class JsonApiResponseValidatorMiddlewareTest extends TestCase
         $this->expectException(ResponseBodyInvalidJsonApi::class);
 
         $middleware->process($this->getRequest(), $this->createHandler($response));
+    }
+
+    public function testValidatesAndReturnsTheContentOfANonSeekableStream(): void
+    {
+        $json = '{"data":null}';
+        $body = self::createStub(StreamInterface::class);
+        $body->method("isSeekable")->willReturn(false);
+        $body->method("getContents")->willReturn($json);
+        $response = (new Response())->withBody($body);
+        $middleware = new JsonApiResponseValidatorMiddleware(streamFactory: new StreamFactory());
+
+        $result = $middleware->process($this->getRequest(), $this->createHandler($response));
+
+        self::assertSame($json, $result->getBody()->getContents());
+    }
+
+    public function testSchemaValidationReadsTheSameNonSeekableBodyAsTheJsonLinter(): void
+    {
+        $body = self::createStub(StreamInterface::class);
+        $body->method("isSeekable")->willReturn(false);
+        $body->method("getContents")->willReturn('{"data":false}');
+        $response = (new Response())->withBody($body);
+        $middleware = new JsonApiResponseValidatorMiddleware(streamFactory: new StreamFactory());
+
+        $this->expectException(ResponseBodyInvalidJsonApi::class);
+        $middleware->process($this->getRequest(), $this->createHandler($response));
+    }
+
+    public function testRequiresAStreamFactoryBeforeReadingANonSeekableBody(): void
+    {
+        $body = $this->createMock(StreamInterface::class);
+        $body->method("isSeekable")->willReturn(false);
+        $body->expects($this->never())->method("getContents");
+        $response = (new Response())->withBody($body);
+
+        $this->expectException(LogicException::class);
+        (new JsonApiResponseValidatorMiddleware())->process($this->getRequest(), $this->createHandler($response));
+    }
+
+    public function testDisabledValidationPassesThroughANonSeekableBody(): void
+    {
+        $body = self::createStub(StreamInterface::class);
+        $response = (new Response())->withBody($body);
+        $middleware = new JsonApiResponseValidatorMiddleware(lintBody: false, validateBody: false);
+
+        self::assertSame($response, $middleware->process($this->getRequest(), $this->createHandler($response)));
+    }
+
+    public function testValidationPreservesThePositionOfASeekableBody(): void
+    {
+        $response = new Response();
+        $response->getBody()->write('{"data":null}');
+        $response->getBody()->seek(2);
+
+        (new JsonApiResponseValidatorMiddleware())->process($this->getRequest(), $this->createHandler($response));
+
+        self::assertSame(2, $response->getBody()->tell());
     }
 
     private function getValidResponseBody(): string

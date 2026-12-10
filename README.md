@@ -143,8 +143,9 @@ Available configuration options for the middleware (they can be passed to the co
 - `exceptionFactory`: The [ExceptionFactoryInterface](https://github.com/woohoolabs/yin/#exceptions) instance to be used
 - `serializer`: The [SerializerInterface](https://github.com/woohoolabs/yin/#custom-serialization) instance to be used
 - `includeOriginalMessageInResponse`: If true, the original response will be included in the "meta" top-level member
-- `validateJsonBody`: If true, the response body gets validated against the JSON schema
-- `validateJsonApiBody`: If true, the response is validated against the JSON:API schema
+- `lintBody`: Check the JSON syntax of the response body.
+- `validateBody`: Check the document against the JSON:API response schema.
+- `streamFactory`: Supply a PSR-17 `StreamFactoryInterface` that creates writable, seekable streams to validate a streaming response and return its contents to the caller.
 
 ### JsonApiDispatcher
 
